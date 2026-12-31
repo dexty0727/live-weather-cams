@@ -25,7 +25,6 @@ jobs:
           WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}   # optional; leave unset to let users add their own key
         run: python scripts/build_static.py dist
       - uses: actions/configure-pages@v5
-        with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: deployment
