@@ -1,5 +1,5 @@
 // Service worker: app shell works offline; data is always fetched fresh (network-first, no API caching).
-const CACHE = "lwc-shell-v2";
+const CACHE = "lwc-shell-v3";
 const SHELL = ["./", "index.html", "styles.css", "config.js", "js/app.js", "js/engine.js", "js/util.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

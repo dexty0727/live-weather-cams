@@ -59,6 +59,9 @@ server.listen(0, async () => {
     // add Windy key -> cameras appear and key is sent as header
     await page.click('.bottom-nav [data-tab="settings"]');
     await page.fill("#windy-key", "TESTKEY");
+    await page.click("#test-key");
+    await page.waitForFunction(() => document.querySelector("#key-result").textContent.startsWith("Key works"));
+    assert(true, "Test key button reports a working key");
     await page.click('#settings-form button[type="submit"]');
     await page.waitForSelector(".cam img");
     assert(windyHeader === "TESTKEY", "Windy key sent in x-windy-api-key header");

@@ -1,5 +1,5 @@
 // Live Weather Cams UI. Plain ES modules, no build step.
-import { pickEngine } from "./engine.js";
+import { pickEngine, testWindyKey } from "./engine.js";
 import { $, $$, STAR, ageClass, ageText, compass, dist, esc, hhmm, icon, num, pct, precip, safeUrl, settings, snowCm, store, temp, weekday, wind } from "./util.js";
 
 const QUICK = ["Zermatt", "London", "New York", "Reykjavik", "Tokyo", "Dubai", "Mumbai", "Sydney"];
@@ -385,6 +385,13 @@ function initSettings() {
     if (engine.cache) engine.cache.clear();
     if (currentParams) loadConditions(currentParams, { quiet: true });
   });
+  $("#test-key").onclick = async () => {
+    const key = $("#windy-key").value.trim(), out = $("#key-result");
+    if (!key) { out.textContent = "Paste a key first."; out.className = "small bad-text"; return; }
+    out.textContent = "Testing…"; out.className = "small muted";
+    const r = await testWindyKey(key);
+    out.textContent = r.message; out.className = "small " + (r.ok ? "good-text" : "bad-text");
+  };
   form.units.forEach((r) => r.addEventListener("change", () => { store.set("settings", { ...settings(), units: form.units.value }); if (current) renderReport(current); }));
   $("#about-engine").innerHTML = engine.name === "server"
     ? `<b>Mode:</b> server (${esc(engine.info?.mode || "")}): includes airport stations${engine.info?.providers?.vision !== "disabled" ? " and camera AI" : ""}.`

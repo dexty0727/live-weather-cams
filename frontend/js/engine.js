@@ -124,6 +124,23 @@ export function headline(w, precipClass) {
   return bits.join(", ") || "No data";
 }
 
+// Windy's error replies carry no CORS header, so the browser only sees a network error ("Failed to fetch").
+export function windyError(err) {
+  if (err?.status === 401 || err?.status === 403 || err instanceof TypeError)
+    return "Windy didn't accept the webcam request. Check your key in Settings: it must be a Webcams API key, copied in full, and new keys can take a few minutes to start working.";
+  if (err?.status === 429) return "Windy webcam limit reached for this key; try again later.";
+  return `Webcam data unavailable (${err?.message || "error"}).`;
+}
+
+export async function testWindyKey(key) {
+  try {
+    const d = await getJSON(`${WINDY}?nearby=46.0207,7.7491,25&include=images&limit=1`, { headers: { "x-windy-api-key": key }, timeout: 10000 });
+    return { ok: true, message: `Key works: Windy returned ${d.total ?? (d.webcams || []).length} webcams near the test spot.` };
+  } catch (e) {
+    return { ok: false, message: windyError(e) };
+  }
+}
+
 export class DirectEngine {
   name = "direct";
   features = { metar: false, vision: false, analytics: false };
@@ -173,7 +190,7 @@ export class DirectEngine {
     else if (cams.status === "fulfilled") {
       cameras = parseWindy(cams.value || {}, la, lo);
       if (!cameras.length) warnings.push(`No public webcams found within ${RADIUS_KM} km.`);
-    } else warnings.push(`Webcam data unavailable (${cams.reason?.message || "error"}).`);
+    } else warnings.push(windyError(cams.reason));
     if (cameras[0]?.distance_km > 15) warnings.push("Nearest camera is more than 15 km away; local weather may differ.");
 
     const signals = weather?.precip_class ? [{ source: "weather_model", precip_class: weather.precip_class, detail: weather.condition, weight: 1 }] : [];
