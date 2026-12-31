@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Weather Cams</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Live Weather Cams <span id="mode-badge" class="badge">…</span></div>
+    <form id="search-form" class="search" autocomplete="off">
+      <input id="search-input" type="search" placeholder="Search a place, e.g. Zermatt, London, Tokyo" aria-label="Place" />
+      <button type="submit">Look</button>
+      <button type="button" id="locate-btn" title="Use my location">◎</button>
+      <ul id="suggestions" class="suggestions" hidden></ul>
+    </form>
+    <nav class="tabs">
+      <button class="tab active" data-tab="live">Live</button>
+      <button class="tab" data-tab="analytics">Analytics</button>
+    </nav>
+  </header>
+
+  <main id="tab-live" class="layout">
+    <section class="map-wrap">
+      <div id="map"></div>
+      <p class="hint">Search for a place or click anywhere on the map.</p>
+    </section>
+    <section id="report" class="report">
+      <div class="empty">
+        <h2>What does it look like there right now?</h2>
+        <p>Pick a place to see the nearest public webcams with measured weather from a weather model and nearby airport stations. If camera AI is turned on, it also reads the weather from each image.</p>
+        <div class="quick" id="quick-places"></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="tab-analytics" class="analytics" hidden>
+    <div class="analytics-head">
+      <h2>Observation log</h2>
+      <div>
+        <button id="refresh-analytics">Refresh</button>
+        <a class="btn" href="/api/export/requests.csv">requests.csv</a>
+        <a class="btn" href="/api/export/observations.csv">observations.csv</a>
+      </div>
+    </div>
+    <div id="analytics-body" class="grid-cards"></div>
+  </main>
+
+  <template id="tpl-loading"><div class="loading"><div class="spinner"></div>Fetching weather, stations and webcams…</div></template>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

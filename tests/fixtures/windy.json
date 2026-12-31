@@ -1,0 +1,11 @@
+{"total": 3, "webcams": [
+ {"webcamId": 1700000001, "title": "Zermatt: Matterhorn", "status": "active", "lastUpdatedOn": "2026-12-31T11:05:00.000Z",
+  "images": {"current": {"icon": "https://imgproxy.windy.com/i/1.jpg", "thumbnail": "https://imgproxy.windy.com/t/1.jpg", "preview": "https://imgproxy.windy.com/p/1.jpg?token=abc"},
+             "daylight": {"preview": "https://imgproxy.windy.com/d/1.jpg"}},
+  "location": {"city": "Zermatt", "region": "Valais", "country": "Switzerland", "latitude": 46.03, "longitude": 7.75},
+  "player": {"day": "https://webcams.windy.com/webcams/public/embed/player/1700000001/day"},
+  "urls": {"detail": "https://www.windy.com/webcams/1700000001"}},
+ {"webcamId": 1700000002, "title": "Inactive cam", "status": "inactive", "location": {"latitude": 46.02, "longitude": 7.74}},
+ {"webcamId": 1700000003, "title": "Far cam without image", "status": "active", "lastUpdatedOn": "2026-12-31T08:00:00Z",
+  "location": {"latitude": 46.2, "longitude": 7.9}}
+]}

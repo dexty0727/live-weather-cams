@@ -1,0 +1,65 @@
+{
+  "_note": "Sample data for DEMO_MODE. Values are illustrative, not real observations.",
+  "places": [
+    {"name": "Zermatt", "country": "Switzerland", "admin1": "Valais", "latitude": 46.0207, "longitude": 7.7491, "timezone": "Europe/Zurich", "elevation_m": 1608,
+     "weather": {"weather_code": 73, "temperature_c": -6.4, "apparent_temperature_c": -12.1, "humidity_pct": 93, "precipitation_mm": 0.9, "rain_mm": 0.0, "snowfall_cm": 0.63, "snow_depth_m": 1.12, "cloud_cover_pct": 100, "wind_speed_kmh": 18.4, "wind_gusts_kmh": 39.2, "wind_direction_deg": 250, "visibility_m": 1800, "is_day": true},
+     "metar": [{"station_id": "LSGS", "name": "Sion", "latitude": 46.2196, "longitude": 7.3268, "temperature_c": -1.0, "dewpoint_c": -3.0, "wind_speed_kt": 6, "visibility_km": 6.0, "wx_string": "-SN", "raw": "LSGS 311150Z 24006KT 6000 -SN BKN015 OVC030 M01/M03 Q1009"}],
+     "cameras": [
+       {"title": "Zermatt - Matterhorn view", "dlat": 0.004, "dlon": -0.006, "scene": "snow", "age": 4, "vision": {"precipitation": "snow", "sky": "overcast", "snow_on_ground": true, "wet_surfaces": null, "light": "day", "visibility": "poor", "image_usable": true, "confidence": 0.93, "notes": "Heavy snowfall, Matterhorn hidden by cloud."}},
+       {"title": "Zermatt - Village centre", "dlat": -0.002, "dlon": 0.001, "scene": "snow", "age": 9, "vision": {"precipitation": "snow", "sky": "overcast", "snow_on_ground": true, "wet_surfaces": false, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.88, "notes": "Snow falling on rooftops and street."}},
+       {"title": "Gornergrat summit", "dlat": -0.035, "dlon": 0.045, "scene": "fog", "age": 96, "vision": {"precipitation": "unknown", "sky": "fog", "snow_on_ground": true, "wet_surfaces": null, "light": "day", "visibility": "poor", "image_usable": true, "confidence": 0.45, "notes": "Whiteout; cannot tell if snow is falling."}}
+     ]},
+    {"name": "London", "country": "United Kingdom", "admin1": "England", "latitude": 51.5074, "longitude": -0.1278, "timezone": "Europe/London", "elevation_m": 11,
+     "weather": {"weather_code": 61, "temperature_c": 8.2, "apparent_temperature_c": 5.1, "humidity_pct": 89, "precipitation_mm": 0.6, "rain_mm": 0.6, "snowfall_cm": 0.0, "snow_depth_m": 0.0, "cloud_cover_pct": 98, "wind_speed_kmh": 21.0, "wind_gusts_kmh": 41.0, "wind_direction_deg": 225, "visibility_m": 9000, "is_day": true},
+     "metar": [
+       {"station_id": "EGLC", "name": "London City", "latitude": 51.5053, "longitude": 0.0553, "temperature_c": 8.0, "dewpoint_c": 7.0, "wind_speed_kt": 12, "visibility_km": 8.0, "wx_string": "-RA", "raw": "EGLC 311150Z 22012KT 8000 -RA BKN009 OVC014 08/07 Q0998"},
+       {"station_id": "EGLL", "name": "London Heathrow", "latitude": 51.4706, "longitude": -0.4619, "temperature_c": 9.0, "dewpoint_c": 7.0, "wind_speed_kt": 14, "visibility_km": 10.0, "wx_string": "RA", "raw": "EGLL 311150Z 23014KT 9999 RA FEW008 BKN012 09/07 Q0997"}
+     ],
+     "cameras": [
+       {"title": "Thames - Tower Bridge", "dlat": -0.002, "dlon": 0.052, "scene": "rain", "age": 3, "vision": {"precipitation": "rain", "sky": "overcast", "snow_on_ground": false, "wet_surfaces": true, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.86, "notes": "Wet roads, raindrops on the lens."}},
+       {"title": "Trafalgar Square", "dlat": 0.0, "dlon": -0.0, "scene": "cloudy", "age": 6, "vision": {"precipitation": "none", "sky": "overcast", "snow_on_ground": false, "wet_surfaces": true, "light": "day", "visibility": "good", "image_usable": true, "confidence": 0.58, "notes": "Overcast and wet, no rain streaks visible."}},
+       {"title": "Canary Wharf skyline", "dlat": -0.002, "dlon": 0.105, "scene": "rain", "age": 12, "vision": {"precipitation": "rain", "sky": "overcast", "snow_on_ground": false, "wet_surfaces": true, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.81, "notes": "Light rain and low cloud."}}
+     ]},
+    {"name": "Dubai", "country": "United Arab Emirates", "admin1": "Dubai", "latitude": 25.2048, "longitude": 55.2708, "timezone": "Asia/Dubai", "elevation_m": 5,
+     "weather": {"weather_code": 0, "temperature_c": 24.3, "apparent_temperature_c": 24.9, "humidity_pct": 52, "precipitation_mm": 0.0, "rain_mm": 0.0, "snowfall_cm": 0.0, "snow_depth_m": 0.0, "cloud_cover_pct": 2, "wind_speed_kmh": 11.2, "wind_gusts_kmh": 19.0, "wind_direction_deg": 320, "visibility_m": 24000, "is_day": true},
+     "metar": [{"station_id": "OMDB", "name": "Dubai Intl", "latitude": 25.2528, "longitude": 55.3644, "temperature_c": 25.0, "dewpoint_c": 13.0, "wind_speed_kt": 7, "visibility_km": 10.0, "wx_string": null, "raw": "OMDB 311200Z 32007KT CAVOK 25/13 Q1016"}],
+     "cameras": [
+       {"title": "Burj Khalifa area", "dlat": -0.008, "dlon": 0.003, "scene": "clear", "age": 2, "vision": {"precipitation": "none", "sky": "clear", "snow_on_ground": false, "wet_surfaces": false, "light": "day", "visibility": "good", "image_usable": true, "confidence": 0.97, "notes": "Clear sky, dry and sunny."}},
+       {"title": "Dubai Marina", "dlat": -0.125, "dlon": -0.130, "scene": "clear", "age": 7, "vision": {"precipitation": "none", "sky": "clear", "snow_on_ground": false, "wet_surfaces": false, "light": "day", "visibility": "good", "image_usable": true, "confidence": 0.95, "notes": "Sunny, slight haze over the water."}}
+     ]},
+    {"name": "Reykjavik", "country": "Iceland", "admin1": "Capital Region", "latitude": 64.1466, "longitude": -21.9426, "timezone": "Atlantic/Reykjavik", "elevation_m": 20,
+     "weather": {"weather_code": 45, "temperature_c": 0.8, "apparent_temperature_c": -3.4, "humidity_pct": 99, "precipitation_mm": 0.0, "rain_mm": 0.0, "snowfall_cm": 0.0, "snow_depth_m": 0.04, "cloud_cover_pct": 100, "wind_speed_kmh": 9.0, "wind_gusts_kmh": 17.0, "wind_direction_deg": 90, "visibility_m": 400, "is_day": false},
+     "metar": [{"station_id": "BIRK", "name": "Reykjavik", "latitude": 64.13, "longitude": -21.9406, "temperature_c": 1.0, "dewpoint_c": 1.0, "wind_speed_kt": 5, "visibility_km": 0.4, "wx_string": "FG", "raw": "BIRK 311200Z 09005KT 0400 FG VV002 01/01 Q1021"}],
+     "cameras": [
+       {"title": "Reykjavik harbour", "dlat": 0.004, "dlon": 0.006, "scene": "fog", "age": 5, "vision": {"precipitation": "none", "sky": "fog", "snow_on_ground": false, "wet_surfaces": true, "light": "twilight", "visibility": "poor", "image_usable": true, "confidence": 0.74, "notes": "Dense fog, harbour lights barely visible."}}
+     ]},
+    {"name": "Tokyo", "country": "Japan", "admin1": "Tokyo", "latitude": 35.6762, "longitude": 139.6503, "timezone": "Asia/Tokyo", "elevation_m": 40,
+     "weather": {"weather_code": 2, "temperature_c": 9.4, "apparent_temperature_c": 6.8, "humidity_pct": 41, "precipitation_mm": 0.0, "rain_mm": 0.0, "snowfall_cm": 0.0, "snow_depth_m": 0.0, "cloud_cover_pct": 38, "wind_speed_kmh": 12.0, "wind_gusts_kmh": 26.0, "wind_direction_deg": 340, "visibility_m": 30000, "is_day": false},
+     "metar": [{"station_id": "RJTT", "name": "Tokyo Haneda", "latitude": 35.5523, "longitude": 139.78, "temperature_c": 9.0, "dewpoint_c": -3.0, "wind_speed_kt": 8, "visibility_km": 16.1, "wx_string": null, "raw": "RJTT 311200Z 34008KT 9999 FEW030 SCT100 09/M03 Q1018"}],
+     "cameras": [
+       {"title": "Shibuya crossing", "dlat": -0.018, "dlon": 0.051, "scene": "night", "age": 1, "vision": {"precipitation": "none", "sky": "unknown", "snow_on_ground": false, "wet_surfaces": false, "light": "night", "visibility": "good", "image_usable": true, "confidence": 0.77, "notes": "Night, dry streets, sky not visible."}},
+       {"title": "Tokyo Tower", "dlat": -0.018, "dlon": 0.095, "scene": "night", "age": 4, "vision": {"precipitation": "none", "sky": "partly_cloudy", "snow_on_ground": false, "wet_surfaces": false, "light": "night", "visibility": "good", "image_usable": true, "confidence": 0.8, "notes": "Night, scattered clouds lit by the city."}},
+       {"title": "Mount Fuji from Kawaguchiko", "dlat": -0.18, "dlon": -0.89, "scene": "night", "age": 22, "vision": {"precipitation": "unknown", "sky": "unknown", "snow_on_ground": null, "wet_surfaces": null, "light": "night", "visibility": "poor", "image_usable": false, "confidence": 0.2, "notes": "Image almost black."}}
+     ]},
+    {"name": "New York", "country": "United States", "admin1": "New York", "latitude": 40.7128, "longitude": -74.006, "timezone": "America/New_York", "elevation_m": 10,
+     "weather": {"weather_code": 85, "temperature_c": -1.2, "apparent_temperature_c": -6.3, "humidity_pct": 84, "precipitation_mm": 0.3, "rain_mm": 0.0, "snowfall_cm": 0.21, "snow_depth_m": 0.03, "cloud_cover_pct": 81, "wind_speed_kmh": 19.0, "wind_gusts_kmh": 35.0, "wind_direction_deg": 300, "visibility_m": 4800, "is_day": true},
+     "metar": [
+       {"station_id": "KLGA", "name": "New York LaGuardia", "latitude": 40.7794, "longitude": -73.8803, "temperature_c": -1.1, "dewpoint_c": -3.9, "wind_speed_kt": 11, "visibility_km": 4.8, "wx_string": "-SN", "raw": "KLGA 311151Z 30011KT 3SM -SN BKN025 OVC040 M01/M04 A2992"},
+       {"station_id": "KJFK", "name": "New York JFK", "latitude": 40.6398, "longitude": -73.7787, "temperature_c": -0.6, "dewpoint_c": -3.3, "wind_speed_kt": 13, "visibility_km": 8.0, "wx_string": null, "raw": "KJFK 311151Z 30013KT 5SM BKN030 M01/M03 A2991"}
+     ],
+     "cameras": [
+       {"title": "Times Square", "dlat": 0.045, "dlon": 0.019, "scene": "snow", "age": 2, "vision": {"precipitation": "snow", "sky": "overcast", "snow_on_ground": true, "wet_surfaces": true, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.84, "notes": "Light snow, slushy streets."}},
+       {"title": "Brooklyn Bridge", "dlat": -0.007, "dlon": 0.009, "scene": "cloudy", "age": 15, "vision": {"precipitation": "none", "sky": "overcast", "snow_on_ground": true, "wet_surfaces": true, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.62, "notes": "Grey sky, light snow cover, nothing falling visibly."}}
+     ]},
+    {"name": "Mumbai", "country": "India", "admin1": "Maharashtra", "latitude": 19.076, "longitude": 72.8777, "timezone": "Asia/Kolkata", "elevation_m": 14,
+     "weather": {"weather_code": 1, "temperature_c": 29.1, "apparent_temperature_c": 31.6, "humidity_pct": 58, "precipitation_mm": 0.0, "rain_mm": 0.0, "snowfall_cm": 0.0, "snow_depth_m": 0.0, "cloud_cover_pct": 12, "wind_speed_kmh": 13.0, "wind_gusts_kmh": 22.0, "wind_direction_deg": 300, "visibility_m": 5000, "is_day": true},
+     "metar": [{"station_id": "VABB", "name": "Mumbai", "latitude": 19.0887, "longitude": 72.8679, "temperature_c": 29.0, "dewpoint_c": 19.0, "wind_speed_kt": 7, "visibility_km": 3.5, "wx_string": "HZ", "raw": "VABB 311200Z 30007KT 3500 HZ NSC 29/19 Q1012"}],
+     "cameras": [
+       {"title": "Marine Drive", "dlat": -0.133, "dlon": -0.054, "scene": "clear", "age": 11, "vision": {"precipitation": "none", "sky": "clear", "snow_on_ground": false, "wet_surfaces": false, "light": "day", "visibility": "moderate", "image_usable": true, "confidence": 0.9, "notes": "Sunny with haze over the sea."}}
+     ]},
+    {"name": "Nairobi", "country": "Kenya", "admin1": "Nairobi County", "latitude": -1.2921, "longitude": 36.8219, "timezone": "Africa/Nairobi", "elevation_m": 1795,
+     "weather": {"weather_code": 2, "temperature_c": 23.5, "apparent_temperature_c": 23.0, "humidity_pct": 48, "precipitation_mm": 0.0, "rain_mm": 0.0, "snowfall_cm": 0.0, "snow_depth_m": 0.0, "cloud_cover_pct": 41, "wind_speed_kmh": 14.0, "wind_gusts_kmh": 24.0, "wind_direction_deg": 70, "visibility_m": 20000, "is_day": true},
+     "metar": [{"station_id": "HKJK", "name": "Nairobi JKIA", "latitude": -1.3192, "longitude": 36.9278, "temperature_c": 24.0, "dewpoint_c": 11.0, "wind_speed_kt": 9, "visibility_km": 10.0, "wx_string": null, "raw": "HKJK 311200Z 07009KT 9999 SCT030 24/11 Q1021"}],
+     "cameras": []}
+  ]
+}

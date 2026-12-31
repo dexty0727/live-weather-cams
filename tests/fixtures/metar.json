@@ -1,0 +1,6 @@
+[
+ {"icaoId": "LSGS", "obsTime": 1798718400, "temp": -1, "dewp": -3, "wdir": 240, "wspd": 6, "visib": "6+", "wxString": "-SN", "rawOb": "LSGS 311150Z 24006KT 6000 -SN", "lat": 46.2196, "lon": 7.3268, "name": "Sion"},
+ {"icaoId": "LSGS", "obsTime": 1798714800, "temp": -1, "dewp": -3, "wspd": 5, "visib": 6, "wxString": null, "rawOb": "older", "lat": 46.2196, "lon": 7.3268, "name": "Sion"},
+ {"icaoId": "LIMA", "obsTime": 1798718400, "temp": 2, "visib": "1/2", "wxString": "FG", "rawOb": "LIMA ...", "lat": 45.2, "lon": 7.65, "name": "Torino"},
+ {"icaoId": "FAR", "obsTime": 1798718400, "temp": 5, "wxString": "RA", "lat": 48.0, "lon": 2.0, "name": "Far away"}
+]
