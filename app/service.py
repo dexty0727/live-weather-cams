@@ -14,6 +14,7 @@ from app.consensus import build_consensus, build_signals
 from app.geo import validate_latlon
 from app.models import Camera, CameraVision, Coverage, Place, Report
 from app.providers import demo
+from app.providers.air import OpenMeteoAir
 from app.providers.geocoding import OpenMeteoGeocoder
 from app.providers.metar import AviationWeatherMetar
 from app.providers.vision import ClaudeVisionClassifier, DisabledVision
@@ -33,11 +34,13 @@ class ConditionsService:
         self.cache = cache or TTLCache()
         if settings.demo_mode:
             self.geocoder, self.weather, self.metar = demo.DemoGeocoder(), demo.DemoWeather(), demo.DemoMetar()
+            self.air = demo.DemoAir()
             self.webcams = demo.DemoWebcams()
             self.vision = vision or (demo.DemoVision() if settings.vision_enabled else DisabledVision())
         else:
             self.geocoder = OpenMeteoGeocoder(http)
             self.weather = OpenMeteoWeather(http)
+            self.air = OpenMeteoAir(http)
             self.metar = AviationWeatherMetar(http)
             self.webcams = WindyWebcams(http, settings.windy_api_key) if settings.windy_configured else NoWebcams()
             self.vision = vision or (
@@ -68,9 +71,11 @@ class ConditionsService:
         timings: dict[str, float] = {}
         warnings: list[str] = []
 
-        weather_r, metar_r, cams_r = await asyncio.gather(
+        weather_r, air_r, metar_r, cams_r = await asyncio.gather(
             self._timed("weather", timings, self.cache.get_or_set(
-                f"wx:{ck}", self.s.ttl_weather, lambda: self.weather.current(lat, lon))),
+                f"wx:{ck}", self.s.ttl_weather, lambda: self.weather.fetch(lat, lon))),
+            self._timed("air", timings, self.cache.get_or_set(
+                f"air:{ck}", self.s.ttl_weather, lambda: self.air.current(lat, lon))),
             self._timed("metar", timings, self.cache.get_or_set(
                 f"metar:{ck}", self.s.ttl_metar, lambda: self.metar.nearby(lat, lon, self.s.metar_radius_km))),
             self._timed("webcams", timings, self.cache.get_or_set(
@@ -78,10 +83,11 @@ class ConditionsService:
                 lambda: self.webcams.nearby(lat, lon, self.s.camera_radius_km, self.s.max_cameras))),
             return_exceptions=True,
         )
-        weather = None if isinstance(weather_r, BaseException) else weather_r
+        weather, forecast = (None, None) if isinstance(weather_r, BaseException) else weather_r
+        air = None if isinstance(air_r, BaseException) else air_r
         metars = [] if isinstance(metar_r, BaseException) else (metar_r or [])
         cameras: list[Camera] = [] if isinstance(cams_r, BaseException) else (cams_r or [])
-        for name, r in (("Weather", weather_r), ("METAR", metar_r), ("Webcam", cams_r)):
+        for name, r in (("Weather", weather_r), ("Air quality", air_r), ("METAR", metar_r), ("Webcam", cams_r)):
             if isinstance(r, BaseException):
                 log.warning("%s provider failed: %r", name, r)
                 warnings.append(f"{name} data unavailable ({type(r).__name__}).")
@@ -115,7 +121,7 @@ class ConditionsService:
         timings["total"] = round((time.perf_counter() - t0) * 1000, 1)
         report = Report(
             generated_at=datetime.now(timezone.utc), mode=self.mode, place=place, weather=weather,
-            metar=metars, cameras=cameras, vision=vision, consensus=consensus, coverage=coverage,
+            forecast=forecast, air=air, metar=metars, cameras=cameras, vision=vision, consensus=consensus, coverage=coverage,
             warnings=warnings, timings_ms=timings,
         )
         if self.store and self.s.store_observations:

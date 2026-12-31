@@ -81,3 +81,19 @@ def test_parse_windy(load):
     assert c.distance_km is not None and c.distance_km < 2
     assert c.attribution
     assert cams[1].image_url is None
+
+
+def test_parse_forecast_starts_at_current_hour(load):
+    from app.providers.weather import parse_forecast
+    f = parse_forecast(load("open_meteo_forecast.json"))
+    assert [h.time for h in f.hourly] == ["2026-12-31T12:00", "2026-12-31T13:00"]
+    assert f.hourly[0].precip_probability_pct == 85
+    assert f.daily[1].temp_min_c == -11.0 and f.daily[0].snowfall_cm == 5.6
+    assert f.timezone == "Europe/Zurich"
+
+
+def test_air_quality(load):
+    from app.providers.air import aqi_category, parse_air
+    a = parse_air(load("air.json"))
+    assert a.us_aqi == 27 and a.category == "Good" and a.uv_index == 0.75
+    assert aqi_category(51) == "Moderate" and aqi_category(350) == "Hazardous" and aqi_category(None) is None

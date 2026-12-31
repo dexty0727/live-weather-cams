@@ -2,55 +2,112 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Live Weather Cams</title>
-  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="/styles.css" />
+  <meta name="description" content="Live webcams and measured weather for any place: is it raining, snowing, foggy? Hourly and 7-day forecast, air quality, rain radar." />
+  <meta name="theme-color" content="#0b3b66" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Live Weather Cams <span id="mode-badge" class="badge">…</span></div>
-    <form id="search-form" class="search" autocomplete="off">
-      <input id="search-input" type="search" placeholder="Search a place, e.g. Zermatt, London, Tokyo" aria-label="Place" />
-      <button type="submit">Look</button>
-      <button type="button" id="locate-btn" title="Use my location">◎</button>
-      <ul id="suggestions" class="suggestions" hidden></ul>
+    <div class="brand"><img src="icons/icon.svg" alt="" width="28" height="28"><span>Live Weather Cams</span><span id="mode-badge" class="badge" hidden></span></div>
+    <form id="search-form" class="search" autocomplete="off" role="search">
+      <input id="search-input" type="search" placeholder="Search any place" aria-label="Search a place" enterkeyhint="search" />
+      <button type="button" id="locate-btn" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
     </form>
-    <nav class="tabs">
-      <button class="tab active" data-tab="live">Live</button>
-      <button class="tab" data-tab="analytics">Analytics</button>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-tab="now">Now</button>
+      <button class="tab" data-tab="map">Map</button>
+      <button class="tab" data-tab="saved">Saved</button>
+      <button class="tab" data-tab="insights" hidden>Insights</button>
+      <button class="tab" data-tab="settings">Settings</button>
     </nav>
   </header>
 
-  <main id="tab-live" class="layout">
-    <section class="map-wrap">
+  <main>
+    <section id="view-now" class="view">
+      <div id="report"></div>
+    </section>
+
+    <section id="view-map" class="view" hidden>
+      <div class="map-tools">
+        <label class="toggle"><input type="checkbox" id="radar-toggle" checked> Rain radar</label>
+        <span id="radar-time" class="muted"></span>
+        <span class="muted">Tap anywhere to check that spot.</span>
+      </div>
       <div id="map"></div>
-      <p class="hint">Search for a place or click anywhere on the map.</p>
     </section>
-    <section id="report" class="report">
-      <div class="empty">
-        <h2>What does it look like there right now?</h2>
-        <p>Pick a place to see the nearest public webcams with measured weather from a weather model and nearby airport stations. If camera AI is turned on, it also reads the weather from each image.</p>
-        <div class="quick" id="quick-places"></div>
+
+    <section id="view-saved" class="view" hidden>
+      <h2>Saved places</h2>
+      <p class="muted">Tap the star on any place to save it here. Your saved places stay on this device.</p>
+      <div id="saved-list" class="saved-grid"></div>
+      <h3 class="mt">Recent</h3>
+      <div id="recent-list" class="chips-row"></div>
+    </section>
+
+    <section id="view-insights" class="view" hidden>
+      <div class="row-between">
+        <h2>Insights</h2>
+        <div class="row">
+          <button id="refresh-analytics">Refresh</button>
+          <a class="btn" href="api/export/requests.csv">requests.csv</a>
+          <a class="btn" href="api/export/observations.csv">observations.csv</a>
+        </div>
       </div>
+      <div id="analytics-body" class="grid-cards"></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <h2>Settings</h2>
+      <form id="settings-form" class="card settings">
+        <fieldset>
+          <legend>Units</legend>
+          <label class="radio"><input type="radio" name="units" value="metric"> Metric (°C, km/h, mm)</label>
+          <label class="radio"><input type="radio" name="units" value="imperial"> Imperial (°F, mph, in)</label>
+        </fieldset>
+        <fieldset id="windy-fieldset">
+          <legend>Live webcams</legend>
+          <label for="windy-key">Windy Webcams API key</label>
+          <input id="windy-key" name="windyKey" type="password" autocomplete="off" placeholder="Paste your free key" />
+          <p class="muted small">Free at <a href="https://api.windy.com/keys" target="_blank" rel="noopener">api.windy.com/keys</a>. It is stored only on this device and sent only to api.windy.com.</p>
+        </fieldset>
+        <div class="row"><button type="submit" class="primary">Save</button><span id="settings-saved" class="muted" hidden>Saved</span></div>
+      </form>
+      <div class="card about">
+        <h3>About the data</h3>
+        <ul>
+          <li><b>Weather, forecast, air quality:</b> <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</li>
+          <li><b>Webcams:</b> <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">Windy.com</a></li>
+          <li><b>Rain radar:</b> <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a></li>
+          <li><b>Map:</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</li>
+          <li id="about-engine"></li>
+        </ul>
+        <p class="muted small">Cameras show the scene; the numbers come from weather models and stations. A camera can't measure temperature.</p>
+      </div>
+      <button id="install-btn" class="primary" hidden>Install app</button>
     </section>
   </main>
 
-  <main id="tab-analytics" class="analytics" hidden>
-    <div class="analytics-head">
-      <h2>Observation log</h2>
-      <div>
-        <button id="refresh-analytics">Refresh</button>
-        <a class="btn" href="/api/export/requests.csv">requests.csv</a>
-        <a class="btn" href="/api/export/observations.csv">observations.csv</a>
-      </div>
-    </div>
-    <div id="analytics-body" class="grid-cards"></div>
-  </main>
+  <nav class="bottom-nav" aria-label="Sections">
+    <button data-tab="now" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Now</button>
+    <button data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Map</button>
+    <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Saved</button>
+    <button data-tab="insights" hidden><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
 
-  <template id="tpl-loading"><div class="loading"><div class="spinner"></div>Fetching weather, stations and webcams…</div></template>
+  <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="/vendor/leaflet/leaflet.js"></script>
-  <script src="/app.js"></script>
+  <script src="config.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

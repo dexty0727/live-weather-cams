@@ -8,6 +8,7 @@ import respx
 
 from app.config import Settings
 from app.models import Camera, Place
+from app.providers.air import OPEN_METEO_AIR_URL
 from app.providers.geocoding import OPEN_METEO_GEOCODE_URL
 from app.providers.metar import AVIATION_WEATHER_METAR_URL
 from app.providers.vision import ClaudeVisionClassifier
@@ -23,6 +24,7 @@ def _mock_upstreams(load):
     respx.get(OPEN_METEO_GEOCODE_URL).mock(return_value=httpx.Response(200, json=load("geocoding.json")))
     respx.get(AVIATION_WEATHER_METAR_URL).mock(return_value=httpx.Response(200, json=load("metar.json")))
     respx.get(WINDY_WEBCAMS_URL).mock(return_value=httpx.Response(200, json=load("windy.json")))
+    respx.get(OPEN_METEO_AIR_URL).mock(return_value=httpx.Response(200, json=load("air.json")))
 
 
 @respx.mock
@@ -34,6 +36,8 @@ async def test_live_report_without_windy_key_warns(load):
     assert r.mode == "live" and r.weather.source == "open-meteo"
     assert r.cameras == [] and any("WINDY_API_KEY" in w for w in r.warnings)
     assert r.consensus.precip_class == "snow"
+    assert r.forecast.daily[0].sunrise == "2026-12-31T08:09"
+    assert r.air.category == "Good" and not any("Air quality" in w for w in r.warnings)
 
 
 @respx.mock

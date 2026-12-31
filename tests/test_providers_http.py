@@ -15,7 +15,8 @@ async def test_open_meteo_request(load):
         w = await OpenMeteoWeather(http).current(46.0207, 7.7491)
     params = route.calls.last.request.url.params
     assert "temperature_2m" in params["current"] and "weather_code" in params["current"]
-    assert params["hourly"] == "visibility,snow_depth"
+    assert params["hourly"].startswith("visibility,snow_depth")
+    assert "sunrise" in params["daily"] and params["forecast_days"] == "7"
     assert w.precip_class == "snow"
 
 

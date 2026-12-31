@@ -13,7 +13,9 @@ from pathlib import Path
 
 from app import wmo
 from app.geo import haversine_km
-from app.models import Camera, CameraVision, MetarObservation, Place, VisionResult, Weather
+from app.models import (AirQuality, Camera, CameraVision, DayPoint, Forecast, HourPoint, MetarObservation, Place,
+                        VisionResult, Weather)
+from app.providers.air import aqi_category
 
 FIXTURES = Path(__file__).resolve().parent.parent / "demo" / "fixtures.json"
 NEAR_FIXTURE_KM = 60.0
@@ -70,6 +72,10 @@ class DemoGeocoder:
 
 
 class DemoWeather:
+    async def fetch(self, lat: float, lon: float) -> tuple[Weather, Forecast]:
+        w = await self.current(lat, lon)
+        return w, _demo_forecast(lat, lon, w)
+
     async def current(self, lat: float, lon: float) -> Weather:
         fx = _nearest_fixture(lat, lon)
         if fx:
@@ -99,6 +105,53 @@ class DemoWeather:
             source="demo", observed_at=_now(), condition=wmo.describe(code),
             precip_class=wmo.precip_class(code), sky_class=wmo.sky_class(code), **w,
         )
+
+
+def _local_now(lat: float, lon: float) -> datetime:
+    # approximate local time from longitude (good enough for demo data)
+    return (datetime.now(timezone.utc) + timedelta(hours=round(lon / 15))).replace(minute=0, second=0, microsecond=0, tzinfo=None)
+
+
+def _demo_forecast(lat: float, lon: float, w: Weather) -> Forecast:
+    rng = _rng(lat, lon, "fc")
+    now = _local_now(lat, lon)
+    base = w.temperature_c if w.temperature_c is not None else 15.0
+    pc = w.precip_class or "none"
+    hourly = []
+    for h in range(24):
+        t = now + timedelta(hours=h)
+        is_day = 7 <= t.hour < 17
+        diurnal = 3.0 * (1 if is_day else -1) * (0.5 if h < 3 else 1)
+        code = w.weather_code if h < 5 else rng.choice([w.weather_code or 0, 2, 3, 1])
+        prob = (70 - h * 2) if pc != "none" and h < 8 else rng.randint(0, 30)
+        hourly.append(HourPoint(time=t.strftime("%Y-%m-%dT%H:%M"), temperature_c=round(base + diurnal + rng.uniform(-1, 1), 1),
+                                precip_probability_pct=max(0, prob), precipitation_mm=round(rng.uniform(0.1, 1.5), 1) if prob > 50 else 0.0,
+                                weather_code=code, is_day=is_day))
+    daily = []
+    for d in range(7):
+        day = now + timedelta(days=d)
+        code = w.weather_code if d == 0 else rng.choice([0, 1, 2, 3, 61, 80, 71 if base < 2 else 63])
+        tmax = round(base + 3 + rng.uniform(-3, 3), 1)
+        precip_like = code is not None and code >= 51
+        daily.append(DayPoint(
+            date=day.strftime("%Y-%m-%d"), weather_code=code, temp_max_c=tmax, temp_min_c=round(tmax - rng.uniform(4, 9), 1),
+            precipitation_mm=round(rng.uniform(1, 12), 1) if precip_like else 0.0,
+            precip_probability_pct=rng.randint(55, 95) if precip_like else rng.randint(0, 25),
+            snowfall_cm=round(rng.uniform(1, 10), 1) if code in (71, 73, 75, 85, 86) else 0.0,
+            sunrise=day.strftime("%Y-%m-%d") + f"T0{rng.randint(6, 7)}:{rng.randint(10, 59)}",
+            sunset=day.strftime("%Y-%m-%d") + f"T{rng.randint(16, 19)}:{rng.randint(10, 59)}",
+            uv_index_max=round(max(0.0, 10 - abs(lat) / 8 + rng.uniform(-1, 1)), 1)))
+    return Forecast(timezone="demo", utc_offset_seconds=round(lon / 15) * 3600,
+                    local_time=now.strftime("%Y-%m-%dT%H:%M"), hourly=hourly, daily=daily)
+
+
+class DemoAir:
+    async def current(self, lat: float, lon: float) -> AirQuality:
+        rng = _rng(lat, lon, "air")
+        us = rng.randint(15, 160) if abs(lat) < 40 else rng.randint(10, 70)
+        return AirQuality(source="demo", european_aqi=round(us * 0.6), us_aqi=us, pm2_5=round(us / 4, 1),
+                          pm10=round(us / 2.5, 1), ozone=rng.randint(30, 110),
+                          uv_index=round(max(0.0, 8 - abs(lat) / 9), 1), category=aqi_category(us))
 
 
 class DemoMetar:

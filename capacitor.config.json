@@ -1,0 +1,7 @@
+{
+  "appId": "com.livewcams.app",
+  "appName": "Live Weather Cams",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

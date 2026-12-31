@@ -1,0 +1,19 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - name: Browser test of the standalone web app
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python scripts/build_static.py dist
+          node tests/e2e/direct_mode.js dist

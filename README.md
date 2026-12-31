@@ -1,24 +1,49 @@
 # Live Weather Cams
 
-Type a place, or click anywhere on the map, and the app shows:
+Type a place, tap the map, or use your location to see:
 
-- **What it looks like right now:** the nearest public webcam snapshots, each labelled with its distance and how old the image is.
-- **What the instruments say:** temperature, feels-like, precipitation, snowfall, snow depth, wind, cloud cover and visibility from a weather model, plus nearby airport station reports (METAR).
-- **Whether the sources agree:** a combined headline ("Snowing, -6 °C") with an **agreement score** showing how many sources back it.
-- **Optional camera AI:** Claude looks at each snapshot and labels rain, snow, fog, wet roads and day/night.
-- **An analytics tab:** camera coverage, response time, image age, and confusion matrices showing how often the camera AI agrees with stations and the weather model. CSV export included.
+- **Live webcams nearby:** a swipeable carousel, each image labelled with its distance and age.
+- **Current weather:** temperature, feels-like, humidity, wind and gusts, precipitation, snow on the ground, visibility, cloud cover.
+- **Next 24 hours and 7 days:** temperatures, chance of rain, and sunrise/sunset.
+- **Air quality and UV:** US AQI with its health category, PM2.5, UV index.
+- **Plain-language tips:** e.g. "Rain likely around 15:00 (70%)", "Freezing: wear a warm coat", "UV high: use sunscreen".
+- **Rain radar map:** the latest radar frame over the map. Tap anywhere to check that spot.
+- **Saved places:** star a place to keep live summary cards for it; recent searches are remembered too.
+- **Units and dark mode:** °C/°F, km/h/mph, mm/in; dark mode follows the phone setting.
+- **Share:** send a link to any place.
+- **Installable:** works as a phone app (PWA install or Android APK) and opens offline with your last report.
+- **Server edition only:** airport station reports (METAR), camera AI (Claude reads rain, snow, fog from each image), a cross-source agreement score, and an **Insights** tab with coverage, latency and confusion-matrix analytics plus CSV export.
 
-![Live view](docs/london.png)
-![Analytics](docs/analytics.png)
+| Phone (server edition, demo data) | Phone (standalone web/Android edition) |
+|---|---|
+| ![Phone](docs/mobile-now.png) | ![Standalone](docs/mobile-standalone.png) |
 
-> The screenshots use **demo mode** (generated images, sample values). The map tiles are blank only because the build sandbox had no internet access.
+## Two editions, one codebase
 
-## Quick start
+| | **Standalone** (website on GitHub Pages + Android APK) | **Server** (Python FastAPI) |
+|---|---|---|
+| Hosting | Free static hosting; no server | Any container host |
+| Weather, forecast, air quality, radar | ✅ from the phone, directly to Open-Meteo / RainViewer | ✅ |
+| Webcams | ✅ with a Windy key (baked in at build time or entered in Settings) | ✅ |
+| Airport stations (METAR) | ❌ (aviationweather.gov blocks browser calls) | ✅ |
+| Camera AI + agreement score | ❌ (would expose an API key) | ✅ |
+| Insights / analytics log | ❌ | ✅ SQLite + CSV export |
+
+The frontend chooses automatically: if `/api/health` answers it uses the server, otherwise it calls the public APIs itself (`frontend/config.js`, `engine: "auto" | "server" | "direct"`).
+
+## Get it on your phone
+
+- **Web link:** once the repository is on GitHub, every push to `main` deploys `https://<user>.github.io/live-weather-cams/` (`.github/workflows/pages.yml`). On Android Chrome, open **Settings → Install app** or the browser menu → *Add to Home screen*. On iPhone Safari, use Share → *Add to Home Screen*.
+- **APK:** every push builds `LiveWeatherCams.apk` and attaches it to the **latest** release (`.github/workflows/android.yml`). Download it on the phone, open it, and allow installing from your browser when asked.
+- **Build locally:** `npm install && npm run android:apk` (needs JDK 21 and the Android SDK). The output is `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Quick start (server edition)
 
 ```bash
 make install          # creates .venv and installs dependencies
 make demo             # http://localhost:8000 with built-in sample data, no keys needed
-make test             # 35 tests, all offline
+make test             # 38 Python tests (offline)
+npm install && npm run e2e   # browser test of the standalone edition with mocked APIs
 ```
 
 Switch to real data:
@@ -36,7 +61,9 @@ Camera AI (optional): set `VISION_ENABLED=true` and sign in to Claude:
 | What | Source | Key? | Refresh | Notes |
 |---|---|---|---|---|
 | Place search | Open-Meteo Geocoding | no | cached 24 h | |
-| Weather numbers | Open-Meteo Forecast | no (non-commercial) | 15-min model data, cached 10 min | Commercial use needs their paid plan |
+| Weather numbers + 24 h / 7-day forecast | Open-Meteo Forecast | no (non-commercial) | 15-min model data, cached 10 min | Commercial use needs their paid plan |
+| Air quality + UV | Open-Meteo Air Quality | no | hourly, cached 10 min | |
+| Rain radar | RainViewer | no | ~10 min frames | Free tier serves radar up to zoom 7 |
 | Ground truth | aviationweather.gov METAR | no | stations report every 30-60 min | Airports only, so coverage is patchy |
 | Webcams | Windy Webcams API v3 | **yes, free** | cached 5 min | Image links expire; you must show attribution |
 | Camera AI | Claude (vision + structured output) | **yes** | cached 30 min per image | Off by default |
@@ -118,8 +145,11 @@ app/
   collector.py       scheduled pre-collection for a watchlist
   providers/         geocoding, weather, metar, webcams (Windy), vision (Claude), demo
   demo/fixtures.json sample places for demo mode
-frontend/            index.html, app.js, styles.css, vendored Leaflet (no build step)
-tests/               35 offline tests (respx-mocked HTTP, fake Claude client)
+frontend/            index.html, styles.css, js/{app,engine,util}.js, PWA manifest + service worker, vendored Leaflet
+scripts/             build_static.py (standalone edition -> dist/), android_assets.js (icons + splash)
+android/             Capacitor Android project (wraps dist/ into an APK)
+.github/workflows/   pages.yml (website), android.yml (APK release), tests.yml
+tests/               38 Python tests + tests/e2e/direct_mode.js (browser test, all APIs mocked)
 ```
 
 ## Limits to know

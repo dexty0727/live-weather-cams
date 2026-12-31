@@ -86,3 +86,9 @@ def test_rate_limit(tmp_path, monkeypatch):
         codes = [c.get("/api/conditions", params={"q": "Tokyo"}).status_code for _ in range(3)]
     app.config.get_settings.cache_clear()
     assert codes == [200, 200, 429]
+
+
+def test_demo_has_forecast_and_air(client):
+    r = client.get("/api/conditions", params={"q": "Tokyo"}).json()
+    assert len(r["forecast"]["hourly"]) == 24 and len(r["forecast"]["daily"]) == 7
+    assert r["air"]["category"]

@@ -42,6 +42,47 @@ class Weather(BaseModel):
     is_day: bool | None = None
 
 
+class HourPoint(BaseModel):
+    time: str                       # local ISO time at the place
+    temperature_c: float | None = None
+    precip_probability_pct: float | None = None
+    precipitation_mm: float | None = None
+    weather_code: int | None = None
+    is_day: bool | None = None
+
+
+class DayPoint(BaseModel):
+    date: str                       # local date
+    weather_code: int | None = None
+    temp_max_c: float | None = None
+    temp_min_c: float | None = None
+    precipitation_mm: float | None = None
+    precip_probability_pct: float | None = None
+    snowfall_cm: float | None = None
+    sunrise: str | None = None      # local ISO time
+    sunset: str | None = None
+    uv_index_max: float | None = None
+
+
+class Forecast(BaseModel):
+    timezone: str | None = None
+    utc_offset_seconds: int = 0
+    local_time: str | None = None
+    hourly: list[HourPoint] = []    # next 24 hours from now
+    daily: list[DayPoint] = []      # next 7 days
+
+
+class AirQuality(BaseModel):
+    source: str
+    european_aqi: float | None = None
+    us_aqi: float | None = None
+    pm2_5: float | None = None
+    pm10: float | None = None
+    ozone: float | None = None
+    uv_index: float | None = None
+    category: str | None = None     # from US AQI: Good / Moderate / ...
+
+
 class MetarObservation(BaseModel):
     """A real observation from a nearby airport weather station."""
     station_id: str
@@ -133,6 +174,8 @@ class Report(BaseModel):
     mode: Literal["demo", "live"]
     place: Place
     weather: Weather | None = None
+    forecast: Forecast | None = None
+    air: AirQuality | None = None
     metar: list[MetarObservation] = []
     cameras: list[Camera] = []
     vision: list[CameraVision] = []
